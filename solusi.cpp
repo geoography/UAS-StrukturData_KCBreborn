@@ -3,6 +3,7 @@
 #include <vector>
 #include <iomanip>
 #include <cstdint>
+#include <cctype>
 using namespace std;
 
 struct Node{
@@ -153,16 +154,146 @@ class Graph{
             mergeSort(dataUrut, 0, (int)dataUrut.size() - 1, perKategori, asc);
             printTabel(dataUrut);
         }
+
+         const vector<Node>& getDataPaket() const {
+            return dataPaket;
+        }
+
+        vector<Node> getDataUrutHarga(){
+            vector<Node> dataUrut = dataPaket;
+            mergeSort(dataUrut, 0, (int)dataUrut.size() - 1, false, true);
+            return dataUrut;
+        }
+
+        void cetakTabel(const vector<Node>& data){
+            printTabel(data);
+        }
 };
+
+class HashTable{
+    private:
+        static const int UKURAN = 13;          
+        vector<Node> tabel[UKURAN];
+
+        int hashFunction(int id) const {
+            return id % UKURAN;
+        }
+
+    public:
+        void insert(const Node& data){
+            int idx = hashFunction(data.id);
+
+            for (Node& n : tabel[idx]){
+                if (n.id == data.id){
+                    n = data;
+                    return;
+                }
+            }
+            tabel[idx].push_back(data);
+        }
+
+        const Node* search(int id) const {
+            int idx = hashFunction(id);
+            for (const Node& n : tabel[idx]){
+                if (n.id == id) return &n;
+            }
+            return nullptr;
+        }
+
+        int getIndex(int id) const {
+            return hashFunction(id);
+        }
+
+        void tampilkanStruktur() const {
+            cout << "\nStruktur Hash Table (ukuran " << UKURAN
+                 << ", h(ID) = ID mod " << UKURAN << ")" << endl;
+            cout << setfill('-') << setw(50) << "" << setfill(' ') << endl;
+
+            for (int i = 0; i < UKURAN; i++){
+                cout << "[" << right << setw(2) << i << "] ";
+                if (tabel[i].empty()){
+                    cout << "kosong";
+                } else {
+                    for (int k = 0; k < (int)tabel[i].size(); k++){
+                        cout << tabel[i][k].id;
+                        if (k < (int)tabel[i].size() - 1) cout << " -> ";
+                    }
+                }
+                cout << endl;
+            }
+        }
+};
+
+void tampilkanDetailPaket(const Node& n){
+    cout << "\n===== DETAIL PAKET WISATA =====" << endl;
+    cout << left << setw(12) << "ID"       << ": " << n.id       << endl;
+    cout << left << setw(12) << "Nama"     << ": " << n.paket    << endl;
+    cout << left << setw(12) << "Kategori" << ": " << n.kategori << endl;
+    cout << left << setw(12) << "Harga"    << ": Rp " << n.harga << endl;
+}
+
+string keHurufKecil(string s){
+    for (char& c : s){
+        c = (char)tolower((unsigned char)c);
+    }
+    return s;
+}
+
+vector<Node> linearSearchNama(const vector<Node>& data, const string& kataKunci){
+    vector<Node> hasil;
+    string kunci = keHurufKecil(kataKunci);
+
+    for (int i = 0; i < (int)data.size(); i++){
+        if (keHurufKecil(data[i].paket).find(kunci) != string::npos){
+            hasil.push_back(data[i]);
+        }
+    }
+    return hasil;
+}
+
+int binarySearchBatasBawah(const vector<Node>& data, long long hargaMin){
+    int kiri = 0;
+    int kanan = (int)data.size() - 1;
+    int hasil = (int)data.size();      
+
+    while (kiri <= kanan){
+        int tengah = kiri + (kanan - kiri) / 2;
+
+        if (data[tengah].harga >= hargaMin){
+            hasil = tengah;            
+            kanan = tengah - 1;
+        } else {
+            kiri = tengah + 1;
+        }
+    }
+    return hasil;
+}
+
+vector<Node> binarySearchKisaranHarga(const vector<Node>& dataUrut, long long hargaMin, long long hargaMax){
+    vector<Node> hasil;
+    int mulai = binarySearchBatasBawah(dataUrut, hargaMin);
+
+    for (int i = mulai; i < (int)dataUrut.size() && dataUrut[i].harga <= hargaMax; i++){
+        hasil.push_back(dataUrut[i]);
+    }
+    return hasil;
+}
 
 int main(){
     Graph graphh;
     int pilih = -1;
 
+    HashTable hashPaket;
+    for (const Node& n : graphh.getDataPaket()){
+        hashPaket.insert(n);
+    }
+
     while (pilih != 0){
         cout << "\n=== NUSANTARA TOUR & TRAVEL ===" << endl;
         cout << "1. Lihat semua paket" << endl;
         cout << "2. Urutkan paket (Sorting)" << endl;
+        cout << "3. Cari paket berdasarkan ID (Hash)" << endl;
+        cout << "4. Cari paket berdasarkan nama / harga (Searching)" << endl;
         // tambahin fitur kalian di sini
         cout << "0. Keluar" << endl;
         cout << "Pilih: ";
@@ -193,6 +324,82 @@ int main(){
                 cout << "Pilihan tidak valid" << endl;
             }
         }
+        else if (pilih == 3){
+            int sub;
+            cout << "\n1. Cari paket berdasarkan ID" << endl;
+            cout << "2. Lihat struktur Hash Table" << endl;
+            cout << "Pilih: ";
+            cin >> sub;
+
+            if (sub == 1){
+                int idCari;
+                cout << "Masukkan ID Paket (contoh: 205): ";
+                cin >> idCari;
+
+                const Node* hasil = hashPaket.search(idCari);
+                if (hasil != nullptr){
+                    cout << "Ditemukan di slot hash ke-" << hashPaket.getIndex(idCari) << endl;
+                    tampilkanDetailPaket(*hasil);
+                } else {
+                    cout << "Paket dengan ID " << idCari << " tidak ditemukan." << endl;
+                }
+            }
+            else if (sub == 2){
+                hashPaket.tampilkanStruktur();
+            }
+            else {
+                cout << "Pilihan tidak valid" << endl;
+            }
+        }
+        else if (pilih == 4){
+            int sub;
+            cout << "\nCari berdasarkan:" << endl;
+            cout << "1. Nama destinasi (Linear Search)" << endl;
+            cout << "2. Kisaran harga (Binary Search)" << endl;
+            cout << "Pilih: ";
+            cin >> sub;
+
+            if (sub == 1){
+                string kataKunci;
+                cout << "Masukkan nama destinasi (contoh: toba): ";
+                cin.ignore(1000, '\n');            // buang sisa enter dari input sebelumnya
+                getline(cin, kataKunci);
+
+                vector<Node> hasil = linearSearchNama(graphh.getDataPaket(), kataKunci);
+                if (!hasil.empty()){
+                    cout << "\nDitemukan " << hasil.size() << " paket:" << endl;
+                    graphh.cetakTabel(hasil);
+                } else {
+                    cout << "Paket dengan nama \"" << kataKunci << "\" tidak ditemukan." << endl;
+                }
+            }
+            else if (sub == 2){
+                long long hargaMin, hargaMax;
+                cout << "Harga minimum (Rp): ";
+                cin >> hargaMin;
+                cout << "Harga maksimum (Rp): ";
+                cin >> hargaMax;
+
+                if (hargaMin > hargaMax){
+                    cout << "Harga minimum tidak boleh lebih besar dari harga maksimum." << endl;
+                } else {
+                    vector<Node> dataUrut = graphh.getDataUrutHarga();   // wajib terurut
+                    vector<Node> hasil = binarySearchKisaranHarga(dataUrut, hargaMin, hargaMax);
+
+                    if (!hasil.empty()){
+                        cout << "\nDitemukan " << hasil.size() << " paket dengan harga Rp "
+                             << hargaMin << " - Rp " << hargaMax << ":" << endl;
+                        graphh.cetakTabel(hasil);
+                    } else {
+                        cout << "Tidak ada paket dalam kisaran harga tersebut." << endl;
+                    }
+                }
+            }
+            else {
+                cout << "Pilihan tidak valid" << endl;
+            }
+        }
+        
         else if (pilih != 0){
             cout << "Pilihan tidak valid" << endl;
         }
