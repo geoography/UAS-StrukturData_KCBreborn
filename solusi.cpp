@@ -258,6 +258,55 @@ class Graph{
             cout << "Total Bobot MST: " << totalBobot << " km" << endl;
         }
 
+                void dijkstra(int tujuan){
+            const long long TARIF_PER_KM = 3500;
+
+            if (tujuan < 0 || tujuan >= numberVertex){
+                cout << "Titik tujuan tidak valid." << endl;
+                return;
+            }
+
+            vector<int> dist(numberVertex, INT_MAX);
+            vector<int> parent(numberVertex, -1);
+            vector<bool> visited(numberVertex, false);
+
+            dist[0] = 0;
+
+            for (int count = 0; count < numberVertex; count++){
+                int u = minKey(dist, visited);
+                if (u == -1) break;
+
+                visited[u] = true;
+
+                for (int v = 0; v < numberVertex; v++){
+                    if (jarak[u][v] != 0 && !visited[v] && dist[u] + jarak[u][v] < dist[v]){
+                        dist[v] = dist[u] + jarak[u][v];
+                        parent[v] = u;
+                    }
+                }
+            }
+
+            if (dist[tujuan] == INT_MAX){
+                cout << "Tidak ada rute menuju titik " << tujuan << "." << endl;
+                return;
+            }
+
+            vector<int> rute;
+            for (int v = tujuan; v != -1; v = parent[v]){
+                rute.insert(rute.begin(), v);
+            }
+
+            cout << "\n===== RUTE TERPENDEK (DIJKSTRA) =====" << endl;
+            cout << "Rute           : ";
+            for (int i = 0; i < (int)rute.size(); i++){
+                cout << rute[i];
+                if (i < (int)rute.size() - 1) cout << " -> ";
+            }
+            cout << endl;
+            cout << "Total jarak    : " << dist[tujuan] << " km" << endl;
+            cout << "Estimasi biaya : Rp " << dist[tujuan] * TARIF_PER_KM << endl;
+        }
+
         void tampilkanTerurut(bool perKategori, bool asc){
             vector<Node> dataUrut = dataPaket;   
             mergeSort(dataUrut, 0, (int)dataUrut.size() - 1, perKategori, asc);
@@ -502,7 +551,8 @@ int main(){
         cout << "4. Cari paket berdasarkan nama / harga (Searching)" << endl;
         cout << "5. Keranjang booking & riwayat pemesanan" << endl;
         cout << "6. Simulasi rekomendasi urutan kunjungan (BFS & DFS)" << endl;
-        cout << "7. Perencanaan jalur shuttle bus (Minimum Spanning Tree)" << endl;
+        cout << "7. Rute terpendek & biaya transportasi (Shortest Path)" << endl;
+        cout << "8. Perencanaan jalur shuttle bus (Minimum Spanning Tree)" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilih: ";
         cin >> pilih;
@@ -708,6 +758,14 @@ int main(){
             }
         }
         else if (pilih == 7){
+            int tujuan;
+            cout << "\nTitik awal: 0 (Bandara / Terminal Pusat)" << endl;
+            cout << "Masukkan titik wisata tujuan (1-9): ";
+            cin >> tujuan;
+
+            graphh.dijkstra(tujuan);
+        }
+        else if (pilih == 8){
             graphh.prim();
         }
 
