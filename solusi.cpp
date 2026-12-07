@@ -1,10 +1,14 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <queue>
+#include <climits>
 #include <iomanip>
 #include <cstdint>
 #include <cctype>
 using namespace std;
+
+const long long TARIF_PER_KM = 3500;   // tarif transportasi Rp 3.500/km
 
 struct Node{
     uint16_t id;
@@ -97,6 +101,17 @@ class Graph{
             }
         }
 
+        void dfsUntil(int currentVertex, vector<bool>& visited){
+            visited[currentVertex] = true;
+            cout << currentVertex << " ";
+
+            for (int i = 0; i < numberVertex; i++){
+                if (jarak[currentVertex][i] != 0 && !visited[i]){
+                    dfsUntil(i, visited);
+                }
+            }
+        }
+
     public:
         Graph(int banyakTitik = 10){
             numberVertex = banyakTitik;
@@ -147,6 +162,124 @@ class Graph{
 
         void printDataPaket(){
             printTabel(dataPaket);
+        }
+
+        int jumlahTitik() const {
+            return numberVertex;
+        }
+
+        void bfs(int startVertex){
+            if (startVertex < 0 || startVertex >= numberVertex){
+                cout << "Titik awal tidak valid." << endl;
+                return;
+            }
+
+            vector<bool> visited(numberVertex, false);
+            queue<int> titikVisit;
+
+            visited[startVertex] = true;
+            titikVisit.push(startVertex);
+
+            cout << "\n===== BFS (BREADTH-FIRST SEARCH) =====" << endl;
+            cout << "Urutan kunjungan dari titik " << startVertex << ": ";
+
+            while (!titikVisit.empty()){
+                int currentVertex = titikVisit.front();
+                titikVisit.pop();
+
+                cout << currentVertex << " ";
+
+                for (int i = 0; i < numberVertex; i++){
+                    if (jarak[currentVertex][i] != 0 && !visited[i]){
+                        visited[i] = true;
+                        titikVisit.push(i);
+                    }
+                }
+            }
+            cout << endl;
+        }
+
+        void dfs(int startVertex){
+            if (startVertex < 0 || startVertex >= numberVertex){
+                cout << "Titik awal tidak valid." << endl;
+                return;
+            }
+
+            vector<bool> visited(numberVertex, false);
+
+            cout << "\n===== DFS (DEPTH-FIRST SEARCH) =====" << endl;
+            cout << "Urutan kunjungan dari titik " << startVertex << ": ";
+            dfsUntil(startVertex, visited);
+            cout << endl;
+        }
+
+        void dijkstra(int source, int tujuan){
+            if (source < 0 || source >= numberVertex || tujuan < 0 || tujuan >= numberVertex){
+                cout << "Titik tidak valid." << endl;
+                return;
+            }
+
+            vector<int> distance(numberVertex, INT_MAX);
+            vector<bool> visited(numberVertex, false);
+            vector<int> parent(numberVertex, -1);
+
+            distance[source] = 0;
+
+            for (int i = 0; i < numberVertex; i++){
+                int u = -1;
+
+                for (int j = 0; j < numberVertex; j++){
+                    if (!visited[j] && (u == -1 || distance[j] < distance[u])){
+                        u = j;
+                    }
+                }
+
+                if (u == -1 || distance[u] == INT_MAX)
+                    break;
+
+                visited[u] = true;
+
+                for (int v = 0; v < numberVertex; v++){
+                    if (jarak[u][v] != 0 && !visited[v]){
+                        int newDistance = distance[u] + jarak[u][v];
+
+                        if (newDistance < distance[v]){
+                            distance[v] = newDistance;
+                            parent[v] = u;
+                        }
+                    }
+                }
+            }
+
+            cout << "\n===== RUTE TERPENDEK & BIAYA TRANSPORTASI =====" << endl;
+            cout << "Dari titik " << source << " ke titik " << tujuan << endl;
+
+            if (distance[tujuan] == INT_MAX){
+                cout << "Tidak ada rute yang tersedia." << endl;
+                return;
+            }
+
+            vector<int> path;
+            int panjang = 0;
+
+            int current = tujuan;
+            while (current != -1){
+                path.push_back(current);
+                panjang++;
+                current = parent[current];
+            }
+
+            cout << "Rute terpendek : ";
+
+            for (int i = panjang - 1; i >= 0; i--){
+                cout << path[i];
+
+                if (i > 0) cout << " -> ";
+            }
+            cout << endl;
+
+            cout << "Total jarak    : " << distance[tujuan] << " km" << endl;
+            cout << "Estimasi biaya : Rp " << (long long)distance[tujuan] * TARIF_PER_KM << endl;
         }
 
         void tampilkanTerurut(bool perKategori, bool asc){
@@ -392,6 +525,8 @@ int main(){
         cout << "3. Cari paket berdasarkan ID (Hash)" << endl;
         cout << "4. Cari paket berdasarkan nama / harga (Searching)" << endl;
         cout << "5. Keranjang booking & riwayat pemesanan" << endl;
+        cout << "6. Simulasi rekomendasi urutan kunjungan (BFS & DFS)" << endl;
+        cout << "7. Rute terpendek & biaya transportasi (Shortest Path)" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilih: ";
         cin >> pilih;
@@ -577,7 +712,40 @@ int main(){
                 cout << "Pilihan tidak valid" << endl;
             }
         }
-        
+        else if (pilih == 6){
+            int sub;
+            cout << "\n=== SIMULASI REKOMENDASI URUTAN KUNJUNGAN ===" << endl;
+            cout << "1. BFS - lokasi terdekat per tahap" << endl;
+            cout << "2. DFS - eksplorasi rute mendalam" << endl;
+            cout << "3. Tampilkan keduanya" << endl;
+            cout << "Pilih: ";
+            cin >> sub;
+
+            if (sub == 1 || sub == 3){
+                graphh.bfs(0);
+            }
+            if (sub == 2 || sub == 3){
+                graphh.dfs(0);
+            }
+            if (sub < 1 || sub > 3){
+                cout << "Pilihan tidak valid" << endl;
+            }
+        }
+        else if (pilih == 7){
+            cout << "\n===== RUTE TERPENDEK & BIAYA TRANSPORTASI =====" << endl;
+            cout << "Titik 0 s.d. 9, titik 0 = Bandara / Terminal Pusat" << endl;
+
+            int tujuan;
+            cout << "Masukkan titik tujuan (1-9): ";
+            cin >> tujuan;
+
+            if (tujuan <= 0 || tujuan >= graphh.jumlahTitik()){
+                cout << "Titik tujuan tidak valid." << endl;
+            } else {
+                graphh.dijkstra(0, tujuan);
+            }
+        }
+
         else if (pilih != 0){
             cout << "Pilihan tidak valid" << endl;
         }
