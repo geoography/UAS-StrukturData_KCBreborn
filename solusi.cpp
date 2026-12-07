@@ -224,6 +224,100 @@ class HashTable{
         }
 };
 
+struct Booking{
+    string idBooking;
+    vector<Node> item;
+    long long total;
+};
+
+class Keranjang{
+    private:
+        vector<Node> isi;
+
+    public:
+        bool kosong() const {
+            return isi.empty();
+        }
+
+        int jumlahItem() const {
+            return (int)isi.size();
+        }
+
+        bool tambah(const Node& n){
+            for (const Node& e : isi){
+                if (e.id == n.id) return false;
+            }
+            isi.push_back(n);
+            return true;
+        }
+
+        bool hapus(int id){
+            for (int i = 0; i < (int)isi.size(); i++){
+                if (isi[i].id == id){
+                    isi.erase(isi.begin() + i);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        long long totalHarga() const {
+            long long t = 0;
+            for (const Node& e : isi){
+                t += e.harga;
+            }
+            return t;
+        }
+
+        vector<Node> ambilIsi() const {
+            return isi;
+        }
+
+        void kosongkan(){
+            isi.clear();
+        }
+};
+
+class HashRiwayat{
+    private:
+        static const int UKURAN = 13;
+        vector<Booking> tabel[UKURAN];
+        int counter = 0;
+
+        int hashFunction(const string& id) const {
+            int jumlah = 0;
+            for (char c : id){
+                if (isdigit((unsigned char)c)) jumlah += c - '0';
+            }
+            return jumlah % UKURAN;
+        }
+
+    public:
+        string checkout(const vector<Node>& item, long long total){
+            counter++;
+            string nomor = to_string(counter);
+            while ((int)nomor.size() < 3){
+                nomor = "0" + nomor;
+            }
+
+            Booking b;
+            b.idBooking = "BK" + nomor;
+            b.item = item;
+            b.total = total;
+
+            tabel[hashFunction(b.idBooking)].push_back(b);
+            return b.idBooking;
+        }
+
+        const Booking* search(const string& id) const {
+            int idx = hashFunction(id);
+            for (const Booking& b : tabel[idx]){
+                if (b.idBooking == id) return &b;
+            }
+            return nullptr;
+        }
+};
+
 void tampilkanDetailPaket(const Node& n){
     cout << "\n===== DETAIL PAKET WISATA =====" << endl;
     cout << left << setw(12) << "ID"       << ": " << n.id       << endl;
@@ -288,13 +382,16 @@ int main(){
         hashPaket.insert(n);
     }
 
+    Keranjang keranjang;
+    HashRiwayat riwayat;
+
     while (pilih != 0){
         cout << "\n=== NUSANTARA TOUR & TRAVEL ===" << endl;
         cout << "1. Lihat semua paket" << endl;
         cout << "2. Urutkan paket (Sorting)" << endl;
         cout << "3. Cari paket berdasarkan ID (Hash)" << endl;
         cout << "4. Cari paket berdasarkan nama / harga (Searching)" << endl;
-        // tambahin fitur kalian di sini
+        cout << "5. Keranjang booking & riwayat pemesanan" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilih: ";
         cin >> pilih;
@@ -393,6 +490,87 @@ int main(){
                     } else {
                         cout << "Tidak ada paket dalam kisaran harga tersebut." << endl;
                     }
+                }
+            }
+            else {
+                cout << "Pilihan tidak valid" << endl;
+            }
+        }
+        else if (pilih == 5){
+            int sub;
+            cout << "\n=== KERANJANG & PEMESANAN ===" << endl;
+            cout << "1. Lihat keranjang" << endl;
+            cout << "2. Tambah paket ke keranjang" << endl;
+            cout << "3. Hapus paket dari keranjang" << endl;
+            cout << "4. Checkout (konfirmasi pemesanan)" << endl;
+            cout << "5. Lihat riwayat pemesanan (ID Booking)" << endl;
+            cout << "Pilih: ";
+            cin >> sub;
+
+            if (sub == 1){
+                if (keranjang.kosong()){
+                    cout << "Keranjang masih kosong." << endl;
+                } else {
+                    graphh.cetakTabel(keranjang.ambilIsi());
+                    cout << "Total: Rp " << keranjang.totalHarga() << endl;
+                }
+            }
+            else if (sub == 2){
+                int idTambah;
+                cout << "Masukkan ID Paket (contoh: 205): ";
+                cin >> idTambah;
+
+                const Node* n = hashPaket.search(idTambah);
+                if (n == nullptr){
+                    cout << "Paket dengan ID " << idTambah << " tidak ditemukan." << endl;
+                } else if (keranjang.tambah(*n)){
+                    tampilkanDetailPaket(*n);
+                    cout << "Ditambahkan ke keranjang." << endl;
+                } else {
+                    cout << "Paket sudah ada di keranjang." << endl;
+                }
+            }
+            else if (sub == 3){
+                if (keranjang.kosong()){
+                    cout << "Keranjang masih kosong." << endl;
+                } else {
+                    graphh.cetakTabel(keranjang.ambilIsi());
+                    int idHapus;
+                    cout << "Masukkan ID Paket yang ingin dihapus: ";
+                    cin >> idHapus;
+
+                    if (keranjang.hapus(idHapus)){
+                        cout << "Paket ID " << idHapus << " dihapus dari keranjang." << endl;
+                    } else {
+                        cout << "Paket ID " << idHapus << " tidak ada di keranjang." << endl;
+                    }
+                }
+            }
+            else if (sub == 4){
+                if (keranjang.kosong()){
+                    cout << "Keranjang masih kosong, tidak bisa checkout." << endl;
+                } else {
+                    string idBooking = riwayat.checkout(keranjang.ambilIsi(), keranjang.totalHarga());
+                    cout << "\n===== PEMESANAN BERHASIL =====" << endl;
+                    cout << "ID Booking : " << idBooking << endl;
+                    graphh.cetakTabel(keranjang.ambilIsi());
+                    cout << "Total      : Rp " << keranjang.totalHarga() << endl;
+                    keranjang.kosongkan();
+                }
+            }
+            else if (sub == 5){
+                string idCari;
+                cout << "Masukkan ID Booking (contoh: BK001): ";
+                cin >> idCari;
+
+                const Booking* b = riwayat.search(idCari);
+                if (b == nullptr){
+                    cout << "Booking dengan ID " << idCari << " tidak ditemukan." << endl;
+                } else {
+                    cout << "\n===== DETAIL RIWAYAT PEMESANAN =====" << endl;
+                    cout << "ID Booking : " << b->idBooking << endl;
+                    graphh.cetakTabel(b->item);
+                    cout << "Total      : Rp " << b->total << endl;
                 }
             }
             else {
