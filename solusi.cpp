@@ -8,8 +8,6 @@
 #include <cctype>
 using namespace std;
 
-const long long TARIF_PER_KM = 3500;   // tarif transportasi Rp 3.500/km
-
 struct Node{
     uint16_t id;
     string paket;
@@ -112,6 +110,19 @@ class Graph{
             }
         }
 
+        int minKey(vector<int>& key, vector<bool>& mstSet){
+            int minBobot = INT_MAX;
+            int minIndex = -1;
+
+            for (int v = 0; v < numberVertex; v++){
+                if (!mstSet[v] && key[v] < minBobot){
+                    minBobot = key[v];
+                    minIndex = v;
+                }
+            }
+            return minIndex;
+        }
+
     public:
         Graph(int banyakTitik = 10){
             numberVertex = banyakTitik;
@@ -164,10 +175,6 @@ class Graph{
             printTabel(dataPaket);
         }
 
-        int jumlahTitik() const {
-            return numberVertex;
-        }
-
         void bfs(int startVertex){
             if (startVertex < 0 || startVertex >= numberVertex){
                 cout << "Titik awal tidak valid." << endl;
@@ -213,73 +220,42 @@ class Graph{
             cout << endl;
         }
 
-        void dijkstra(int source, int tujuan){
-            if (source < 0 || source >= numberVertex || tujuan < 0 || tujuan >= numberVertex){
-                cout << "Titik tidak valid." << endl;
-                return;
-            }
-
-            vector<int> distance(numberVertex, INT_MAX);
-            vector<bool> visited(numberVertex, false);
+        void prim(){
             vector<int> parent(numberVertex, -1);
+            vector<int> key(numberVertex, INT_MAX);
+            vector<bool> mstSet(numberVertex, false);
 
-            distance[source] = 0;
+            key[0] = 0;
 
-            for (int i = 0; i < numberVertex; i++){
-                int u = -1;
+            for (int count = 0; count < numberVertex; count++){
+                int u = minKey(key, mstSet);
 
-                for (int j = 0; j < numberVertex; j++){
-                    if (!visited[j] && (u == -1 || distance[j] < distance[u])){
-                        u = j;
-                    }
+                if (u == -1){
+                    cout << "Graf tidak terhubung!" << endl;
+                    return;
                 }
 
-                if (u == -1 || distance[u] == INT_MAX)
-                    break;
-
-                visited[u] = true;
+                mstSet[u] = true;
 
                 for (int v = 0; v < numberVertex; v++){
-                    if (jarak[u][v] != 0 && !visited[v]){
-                        int newDistance = distance[u] + jarak[u][v];
-
-                        if (newDistance < distance[v]){
-                            distance[v] = newDistance;
-                            parent[v] = u;
-                        }
+                    if (jarak[u][v] != 0 && !mstSet[v] && jarak[u][v] < key[v]){
+                        parent[v] = u;
+                        key[v] = jarak[u][v];
                     }
                 }
             }
 
-            cout << "\n===== RUTE TERPENDEK & BIAYA TRANSPORTASI =====" << endl;
-            cout << "Dari titik " << source << " ke titik " << tujuan << endl;
+            int totalBobot = 0;
 
-            if (distance[tujuan] == INT_MAX){
-                cout << "Tidak ada rute yang tersedia." << endl;
-                return;
+            cout << "\n===== JALUR SHUTTLE BUS (MINIMUM SPANNING TREE) =====" << endl;
+            cout << "Edge pada MST (Prim) :" << endl;
+
+            for (int i = 1; i < numberVertex; i++){
+                cout << parent[i] << " - " << i << " : " << jarak[i][parent[i]] << endl;
+                totalBobot += jarak[i][parent[i]];
             }
 
-            vector<int> path;
-            int panjang = 0;
-
-            int current = tujuan;
-            while (current != -1){
-                path.push_back(current);
-                panjang++;
-                current = parent[current];
-            }
-
-            cout << "Rute terpendek : ";
-
-            for (int i = panjang - 1; i >= 0; i--){
-                cout << path[i];
-
-                if (i > 0) cout << " -> ";
-            }
-            cout << endl;
-
-            cout << "Total jarak    : " << distance[tujuan] << " km" << endl;
-            cout << "Estimasi biaya : Rp " << (long long)distance[tujuan] * TARIF_PER_KM << endl;
+            cout << "Total Bobot MST: " << totalBobot << " km" << endl;
         }
 
         void tampilkanTerurut(bool perKategori, bool asc){
@@ -526,7 +502,7 @@ int main(){
         cout << "4. Cari paket berdasarkan nama / harga (Searching)" << endl;
         cout << "5. Keranjang booking & riwayat pemesanan" << endl;
         cout << "6. Simulasi rekomendasi urutan kunjungan (BFS & DFS)" << endl;
-        cout << "7. Rute terpendek & biaya transportasi (Shortest Path)" << endl;
+        cout << "7. Perencanaan jalur shuttle bus (Minimum Spanning Tree)" << endl;
         cout << "0. Keluar" << endl;
         cout << "Pilih: ";
         cin >> pilih;
@@ -732,18 +708,7 @@ int main(){
             }
         }
         else if (pilih == 7){
-            cout << "\n===== RUTE TERPENDEK & BIAYA TRANSPORTASI =====" << endl;
-            cout << "Titik 0 s.d. 9, titik 0 = Bandara / Terminal Pusat" << endl;
-
-            int tujuan;
-            cout << "Masukkan titik tujuan (1-9): ";
-            cin >> tujuan;
-
-            if (tujuan <= 0 || tujuan >= graphh.jumlahTitik()){
-                cout << "Titik tujuan tidak valid." << endl;
-            } else {
-                graphh.dijkstra(0, tujuan);
-            }
+            graphh.prim();
         }
 
         else if (pilih != 0){
