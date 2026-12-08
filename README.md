@@ -15,7 +15,7 @@
 
 ## Deskripsi Program
 
-Nusantara Tour & Travel adalah aplikasi berbasis terminal (*terminal-based application*) yang dibuat dengan bahasa C++ untuk membantu agen perjalanan, wisatawan, dan admin dalam mencari paket wisata, mengatur rencana perjalanan (*itinerary*), menghitung biaya transportasi, dan merancang rute *shuttle* bus antardestinasi.
+Nusantara Tour & Travel adalah aplikasi berbasis terminal (*terminal-based application*) yang dibuat dengan bahasa C++ untuk membantu pengguna dalam mencari paket wisata, mengatur rencana perjalanan (*itinerary*), menghitung biaya transportasi, dan merancang rute *shuttle* bus antardestinasi.
 
 Program menyimpan 20 paket wisata (ID 201-220) dalam 4 kategori, yaitu Alam, Kuliner, Sejarah, dan Hiburan. Selain itu, program memodelkan 10 titik lokasi (titik 0 sampai 9) sebagai graf berbobot, dengan titik 0 sebagai Bandara / Terminal Pusat. Bobot tiap sisi adalah jarak dalam kilometer.
 
