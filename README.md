@@ -48,4 +48,4 @@ Graf disimpan sebagai *adjacency matrix* (`vector<vector<int>>`), dan seluruh da
 
 ## Video Presentasi
 
-[Tonton di YouTube](LINK_YOUTUBE_DI_SINI) *Masih belum ada link*
+[Tonton di YouTube](https://youtu.be/F90krLqVwr4?si=QFfMeQbnU7u3deW-) 
