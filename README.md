@@ -21,25 +21,28 @@ Program menyimpan 20 paket wisata (ID 201-220) dalam 4 kategori, yaitu Alam, Kul
 
 ### Fitur
 
-1. **Urutkan paket wisata (Sorting)**: mengurutkan paket berdasarkan harga tiket (termurah ke termahal atau sebaliknya), atau berdasarkan kategori lalu harga, menggunakan Merge Sort.
-2. **Pencarian berdasarkan ID paket (Hash Table)**: menampilkan detail paket secara cepat hanya dengan memasukkan ID paket.
-3. **Pencarian berdasarkan nama destinasi / harga (Searching)**: mencari paket berdasarkan nama destinasi atau kisaran harga dengan Linear Search / Binary Search.
-4. **Keranjang booking dan riwayat pemesanan (Array & Hash)**: menambah dan menghapus paket dari itinerary, melakukan checkout, serta melihat detail riwayat pemesanan berdasarkan ID Booking.
-5. **Simulasi rekomendasi urutan kunjungan (BFS & DFS)**: menampilkan urutan penelusuran seluruh titik wisata dari titik 0 dengan BFS (lokasi terdekat per tahap) dan DFS (eksplorasi rute mendalam).
-6. **Rute terpendek dan biaya transportasi (Shortest Path)**: menghitung rute terpendek dari titik 0 ke titik wisata pilihan pengguna beserta estimasi biaya dengan tarif Rp 3.500/km.
-7. **Perencanaan jalur shuttle bus (Minimum Spanning Tree)**: menentukan jalur shuttle minimum yang menghubungkan titik 0 sampai 9 dengan total jarak tempuh seminimal mungkin.
+| Menu | Fitur | Penjelasan |
+|------|-------|------------|
+| 1 | Lihat semua paket | Menampilkan seluruh 20 paket wisata dalam bentuk tabel. |
+| 2 | Urutkan paket (Sorting) | Mengurutkan berdasarkan harga (ascending/descending) atau kategori lalu harga, menggunakan Merge Sort. |
+| 3 | Cari paket berdasarkan ID (Hash) | Menampilkan detail paket langsung dari ID, serta struktur Hash Table. |
+| 4 | Cari paket berdasarkan nama / harga (Searching) | Linear Search untuk nama destinasi, Binary Search untuk kisaran harga. |
+| 5 | Keranjang booking & riwayat pemesanan | Tambah/hapus paket, checkout, dan lihat riwayat berdasarkan ID Booking (format `BK001`, `BK002`, dst.). |
+| 6 | Simulasi rekomendasi urutan kunjungan (BFS & DFS) | Urutan penelusuran titik wisata dari titik 0. |
+| 7 | Rute terpendek & biaya transportasi | Dijkstra dari titik 0 ke titik tujuan, dengan tarif Rp 3.500/km. |
+| 8 | Perencanaan jalur shuttle bus | Minimum Spanning Tree dengan algoritma Prim. |
 
 ### Struktur Data dan Algoritma
 
-| Materi                | Penerapan                                  |
-|-----------------------|--------------------------------------------|
-| Sorting               | Merge Sort pada data paket                 |
-| Hash                  | Hash Table berdasarkan ID paket / booking  |
-| Searching             | Linear Search / Binary Search              |
-| Array & Hash          | Keranjang booking dan riwayat pemesanan    |
-| Traversal Graf        | BFS dan DFS                                |
-| Shortest Path         | Algoritma jalur terpendek pada graf        |
-| Minimum Spanning Tree | Jalur shuttle bus minimum                  |
+| Materi                | Penerapan                                                                 |
+|-----------------------|---------------------------------------------------------------------------|
+| Sorting               | Merge Sort pada data paket                                                |
+| Hash                  | Hash Table (ukuran 13, `h(ID) = ID mod 13`, chaining) untuk ID paket; Hash Table terpisah untuk ID Booking |
+| Searching             | Linear Search (nama destinasi), Binary Search (kisaran harga)             |
+| Array & Hash          | Keranjang booking (array/vector) dan riwayat pemesanan (hash)             |
+| Traversal Graf        | BFS (antrean, per tahap) dan DFS (rekursif)                               |
+| Shortest Path         | Algoritma Dijkstra                                                        |
+| Minimum Spanning Tree | Algoritma Prim                                                            |
 
 Graf disimpan sebagai *adjacency matrix* (`vector<vector<int>>`), dan seluruh data paket serta sisi graf sudah terisi otomatis saat program dijalankan.
 
